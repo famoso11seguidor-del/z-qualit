@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VideoMaster - Editor Profissional</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', Tahoma, Geneva, Verdana,sans-serif;}
+body{min-height:100vh;background:#0d0d0d;color:#fff;display:flex;flex-direction:column;align-items:center;padding:20px;}
+.screen{display:none;width:100%;max-width:1200px;border-radius:20px;background:#121212;box-shadow:0 20px 60px rgba(0,0,0,0.7);overflow:hidden;}
+.active{display:flex;flex-direction:column;}
+h1{margin-bottom:10px;font-size:28px;color:#1e90ff;text-align:center;}
+button{margin:5px;padding:10px 18px;border:none;border-radius:8px;background:#1e90ff;color:#fff;font-size:14px;cursor:pointer;transition:0.3s;display:flex;align-items:center;justify-content:center;}
+button:hover{background:#1c86ee;transform:translateY(-2px);}
+button.secondary{background:#333;}button.secondary:hover{background:#444;}
+button.icon-btn{width:40px;height:40px;padding:0;border-radius:50%;}
+.editor-header{display:flex;justify-content:space-between;align-items:center;padding:15px 25px;border-bottom:1px solid #333;background:#1a1a1a;}
+.editor-title{font-size:20px;font-weight:bold;}
+.editor-container{display:flex;flex-direction:column;width:100%;}
+.preview-area{background:#0a0a0a;padding:15px;border-radius:10px;position:relative;display:flex;flex-direction:column;}
+.video-container{background:#000;border-radius:10px;overflow:hidden;position:relative;display:flex;justify-content:center;align-items:center;min-height:300px;border:2px solid #333;}
+.video-element{max-width:100%;max-height:100%;display:none;}
+.video-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#666;font-size:18px;}
+.video-placeholder i{font-size:64px;margin-bottom:15px;color:#333;}
+.controls-area{display:flex;flex-wrap:wrap;gap:15px;margin-top:15px;}
+.slider-container{flex:1;min-width:120px;}
+.slider-label{display:flex;justify-content:space-between;margin-bottom:5px;}
+.slider{width:100%;height:6px;border-radius:3px;background:#333;outline:none;-webkit-appearance:none;}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#1e90ff;cursor:pointer;}
+.tool-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px;}
+.tool-option{background:#2a2a2a;border-radius:8px;padding:10px;cursor:pointer;transition:0.2s;flex:1;min-width:100px;text-align:center;border:1px solid transparent;}
+.tool-option:hover{background:#333;border-color:#1e90ff;}
+.tool-option.active{background:#1e3a5f;border-color:#1e90ff;}
+.tool-option i{display:block;font-size:24px;margin-bottom:5px;color:#1e90ff;}
+.keyframe-panel{margin-top:15px;background:#1a1a1a;padding:10px;border-radius:8px;}
+.keyframe-panel h3{margin-bottom:8px;color:#1e90ff;}
+.layer-item{background:#2a2a2a;padding:8px;margin-bottom:5px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.layer-item i{margin-right:8px;color:#1e90ff;}
+.timeline-area{margin-top:15px;background:#1a1a1a;padding:10px;border-radius:8px;overflow-x:auto;display:flex;align-items:center;gap:10px;min-height:80px;}
+.timeline-clip{background:#1e90ff;padding:5px 10px;border-radius:6px;display:flex;align-items:center;gap:5px;cursor:move;}
+@media(max-width:1024px){.editor-container{flex-direction:column;}}
+</style>
+</head>
+<body>
+
+<!-- Splash -->
+<div id="splash" class="screen active">
+    <h1>VideoMaster</h1>
+    <p style="text-align:center;color:#aaa;margin-bottom:20px;">Editor de vídeo profissional com Keyframes e Camadas</p>
+    <button onclick="goToEditor()"><i class="fas fa-play icon"></i> Criar Projeto</button>
+</div>
+
+<!-- Editor -->
+<div id="editor" class="screen">
+    <div class="editor-header">
+        <div class="editor-title"><i class="fas fa-film"></i> VideoMaster - Editor Profissional</div>
+        <div>
+            <button class="secondary" onclick="saveProject()"><i class="fas fa-save"></i> Salvar</button>
+            <button onclick="exportVideo()"><i class="fas fa-file-export"></i> Exportar</button>
+            <button class="secondary" onclick="goToHome()"><i class="fas fa-home"></i></button>
+        </div>
+    </div>
+
+    <div class="editor-container">
+        <div class="preview-area">
+            <div class="video-container" id="video-container">
+                <div class="video-placeholder" id="video-placeholder">
+                    <i class="fas fa-video"></i>
+                    <p>Importe um vídeo para começar</p>
+                    <button onclick="openFile()"><i class="fas fa-upload"></i> Importar Vídeo</button>
+                    <button onclick="openGallery()"><i class="fas fa-image"></i> Importar da Galeria</button>
+                </div>
+                <video class="video-element" id="video-element" controls></video>
+            </div>
+
+            <!-- Controles abaixo do vídeo -->
+            <div class="controls-area">
+                <!-- Cortar -->
+                <div class="slider-container">
+                    <div class="slider-label"><span>Início</span><span id="start-time">0:00</span></div>
+                    <input type="range" min="0" max="100" value="0" class="slider" id="start-slider">
+                </div>
+                <div class="slider-container">
+                    <div class="slider-label"><span>Fim</span><span id="end-time">1:00</span></div>
+                    <input type="range" min="0" max="100" value="100" class="slider" id="end-slider">
+                </div>
+                <button onclick="applyCut()"><i class="fas fa-scissors"></i> Aplicar Corte</button>
+
+                <!-- Ajustes -->
+                <div class="slider-container">
+                    <div class="slider-label"><span>Brilho</span><span id="brightness-value">100%</span></div>
+                    <input type="range" min="0" max="200" value="100" class="slider" id="brightness-slider">
+                </div>
+                <div class="slider-container">
+                    <div class="slider-label"><span>Contraste</span><span id="contrast-value">100%</span></div>
+                    <input type="range" min="0" max="200" value="100" class="slider" id="contrast-slider">
+                </div>
+                <div class="slider-container">
+                    <div class="slider-label"><span>Saturação</span><span id="saturation-value">100%</span></div>
+                    <input type="range" min="0" max="200" value="100" class="slider" id="saturation-slider">
+                </div>
+
+                <!-- Filtros -->
+                <div class="tool-options">
+                    <div class="tool-option active" onclick="applyFilter('vintage')"><i class="fas fa-camera-retro"></i>Vintage</div>
+                    <div class="tool-option" onclick="applyFilter('sepia')"><i class="fas fa-sun"></i>Sépia</div>
+                    <div class="tool-option" onclick="applyFilter('grayscale')"><i class="fas fa-moon"></i>PB</div>
+                    <div class="tool-option" onclick="applyFilter('invert')"><i class="fas fa-adjust"></i>Invert</div>
+                    <div class="tool-option" onclick="applyFilter('blur')"><i class="fas fa-cloud"></i>Desfoque</div>
+                </div>
+            </div>
+
+            <!-- Keyframes e Camadas -->
+            <div class="keyframe-panel">
+                <h3><i class="fas fa-layer-group"></i> Camadas e Keyframes</h3>
+                <div class="layer-item"><span><i class="fas fa-film"></i> Vídeo</span><button onclick="addKeyframe('Vídeo')"><i class="fas fa-plus"></i> Keyframe</button></div>
+                <div class="layer-item"><span><i class="fas fa-music"></i> Áudio</span><button onclick="addKeyframe('Áudio')"><i class="fas fa-plus"></i> Keyframe</button></div>
+                <div class="layer-item"><span><i class="fas fa-font"></i> Texto</span><button onclick="addKeyframe('Texto')"><i class="fas fa-plus"></i> Keyframe</button></div>
+                <div class="layer-item"><span><i class="fas fa-bolt"></i> Efeitos</span><button onclick="addKeyframe('Efeitos')"><i class="fas fa-plus"></i> Keyframe</button></div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="timeline-area" id="timeline-track">
+                <!-- Clips adicionados dinamicamente -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentFilter='vintage';
+let videoElement=document.getElementById('video-element');
+let videoPlaceholder=document.getElementById('video-placeholder');
+let brightnessSlider=document.getElementById('brightness-slider');
+let contrastSlider=document.getElementById('contrast-slider');
+let saturationSlider=document.getElementById('saturation-slider');
+let startSlider=document.getElementById('start-slider');
+let endSlider=document.getElementById('end-slider');
+let startTimeDisplay=document.getElementById('start-time');
+let endTimeDisplay=document.getElementById('end-time');
+let timelineTrack=document.getElementById('timeline-track');
+
+function goToEditor(){document.getElementById('splash').classList.remove('active');document.getElementById('editor').classList.add('active');}
+function goToHome(){document.getElementById('editor').classList.remove('active');document.getElementById('splash').classList.add('active');}
+function openFile(){videoPlaceholder.style.display='none';videoElement.style.display='block';videoElement.src='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';videoElement.play();}
+function openGallery(){alert('Abrir galeria do dispositivo (simulado)');}
+function applyFilter(name){currentFilter=name;updateVideoFilters();}
+function updateVideoFilters(){if(!videoElement.src)return;let f='';switch(currentFilter){case'sepia':f+='sepia(1) ';break;case'grayscale':f+='grayscale(1) ';break;case'invert':f+='invert(1) ';break;case'blur':f+='blur(5px) ';break;case'vintage':f+='sepia(0.5) contrast(1.2) brightness(1.1) ';break;}f+=`brightness(${brightnessSlider.value}%) contrast(${contrastSlider.value}%) saturate(${saturationSlider.value}%)`;videoElement.style.filter=f;}
+brightnessSlider.addEventListener('input',updateVideoFilters);
+contrastSlider.addEventListener('input',updateVideoFilters);
+saturationSlider.addEventListener('input',updateVideoFilters);
+startSlider.addEventListener('input',()=>{startTimeDisplay.textContent=`0:${startSlider.value.toString().padStart(2,'0')}`;});
+endSlider.addEventListener('input',()=>{endTimeDisplay.textContent=`0:${endSlider.value.toString().padStart(2,'0')}`;});
+function applyCut(){alert('Corte aplicado: '+startSlider.value+'-'+endSlider.value);}
+function addKeyframe(layer){const kf=document.createElement('div');kf.className='timeline-clip';kf.innerHTML=`<i class="fas fa-circle"></i>${layer} Keyframe`;timelineTrack.appendChild(kf);}
+function saveProject(){alert('Projeto salvo!');}
+function exportVideo(){alert('Exportando vídeo...');}
+</script>
+</body>
+</html>
